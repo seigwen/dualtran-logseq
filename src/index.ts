@@ -255,6 +255,57 @@ function rerenderPanel(): void {
   });
 }
 
+/**
+ * Copy Logseq's resolved theme variables into this iframe. Marketplace builds run the
+ * panel in a separate document, so the host's `--ls-*` variables do not reach us
+ * automatically; without this the panel stays white on a dark theme. The probe is
+ * best-effort: older hosts reject it and the media-query fallback in ui.ts stays in charge.
+ */
+function applyHostTheme(): void {
+  try {
+    if (!logseq.UI || typeof logseq.UI.resolveThemeCssPropsVals !== "function") return;
+    const resolved = logseq.UI.resolveThemeCssPropsVals([
+      "--ls-primary-background-color",
+      "--ls-secondary-background-color",
+      "--ls-primary-text-color",
+      "--ls-border-color",
+      "--ls-link-text-color",
+      "--ls-font-family",
+    ]);
+    if (!resolved || typeof resolved.then !== "function") return;
+    void resolved
+      .then((values) => {
+        if (!values) return;
+        // Write to the panel root, not documentElement: resolveThemeCssPropsVals reads the
+        // host's values, but keeping our copy off :root also prevents a stale iframe value
+        // from being echoed back as the "host" theme on the next probe.
+        const target = document.getElementById(SETTINGS_PANEL_ID) || document.documentElement;
+        for (const [key, value] of Object.entries(values)) {
+          if (typeof value === "string" && value) target.style.setProperty(key, value);
+        }
+      })
+      .catch(() => {});
+  } catch (_) {
+    /* older Logseq: the media-query fallback in ui.ts stays in charge */
+  }
+}
+
+let themeTimer: number | null = null;
+
+/** Poll the host theme while the panel is open; the theme-change hooks are not reliable on 2.0.x. */
+function startThemeWatch(): void {
+  if (themeTimer !== null) return;
+  themeTimer = window.setInterval(() => {
+    if (panelOpen) applyHostTheme();
+  }, 1500);
+}
+
+function stopThemeWatch(): void {
+  if (themeTimer === null) return;
+  window.clearInterval(themeTimer);
+  themeTimer = null;
+}
+
 function openSettingsPanel(): void {
   panelOpen = true;
   if (!document.getElementById(SETTINGS_PANEL_ID)) {
@@ -263,6 +314,8 @@ function openSettingsPanel(): void {
     document.body.appendChild(root);
   }
   logseq.setMainUIInlineStyle({ position: "fixed", top: "0", left: "0", width: "100vw", height: "100vh", zIndex: 100000 });
+  applyHostTheme();
+  startThemeWatch();
   rerenderPanel();
   logseq.showMainUI({ autoFocus: true });
   if (catalogState === "loading") void loadCatalog(false);
@@ -270,6 +323,7 @@ function openSettingsPanel(): void {
 
 function closeSettingsPanel(): void {
   panelOpen = false;
+  stopThemeWatch();
   document.getElementById(SETTINGS_PANEL_ID)?.remove();
   logseq.hideMainUI({ restoreEditingCursor: true });
 }
@@ -402,6 +456,19 @@ async function main(): Promise<void> {
       if (panelOpen) rerenderPanel();
     }
   });
+
+  // A theme switch while the panel is open must repaint it: the iframe does not inherit
+  // the host's --ls-* variables, so the values copied at open time are the only source.
+  if (typeof logseq.App.onThemeModeChanged === "function") {
+    logseq.App.onThemeModeChanged(() => {
+      if (panelOpen) applyHostTheme();
+    });
+  }
+  if (typeof logseq.App.onThemeChanged === "function") {
+    logseq.App.onThemeChanged(() => {
+      if (panelOpen) applyHostTheme();
+    });
+  }
 
   document.addEventListener("keydown", (event) => {
     if (panelOpen && event.key === "Escape") {

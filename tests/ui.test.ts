@@ -106,6 +106,13 @@ describe("settings panel", () => {
     expect(equal?.textContent).toBe("gpt-equal");
   });
 
+  it("ships dark-theme fallbacks for hosts that do not inject --ls variables", () => {
+    mount(makeDeps().deps);
+    const css = document.getElementById("dualtran-panel-style")?.textContent || "";
+    expect(css).toContain("color-scheme:light dark");
+    expect(css).toContain("var(--ls-primary-background-color,var(--dt-bg))");
+  });
+
   it("reflects the stored engine after a re-render", () => {
     const { deps } = makeDeps({}, { engine: "ai" });
     const host = mount(deps);
