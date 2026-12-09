@@ -1,7 +1,7 @@
 {
   "name": "dualtran-logseq",
-  "version": "0.2.2",
-  "description": "Bilingual translation for Logseq: keep the source block and add the translation underneath",
+  "version": "0.2.3",
+  "description": "Open-source (MPL-2.0) bilingual translation for Logseq: keep the source block and add the translation underneath.",
   "author": "seigwen",
   "license": "MPL-2.0",
   "private": true,

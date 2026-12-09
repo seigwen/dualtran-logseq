@@ -3,6 +3,9 @@
 **Read foreign notes without losing the source.** Put the cursor in a block, run *Translate block (below)*,
 and the translation is inserted as the next block — the original stays exactly where it was.
 
+**Open source (MPL-2.0)** — audit it, build it, or point the AI engine at any OpenAI-compatible
+endpoint: https://github.com/seigwen/dualtran-logseq
+
 Two engines:
 
 - **Google Translate** — no key, no configuration, works out of the box
