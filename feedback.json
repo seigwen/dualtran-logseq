@@ -1,0 +1,9 @@
+{
+  "spec": "1.0.0",
+  "host": "dualtran-logseq",
+  "displayName": "Logseq",
+  "repo": "seigwen/dualtran-logseq",
+  "email": "seigwen@gmail.com",
+  "i18nKeys": ["btnFeedback", "feedbackIntro"],
+  "platformLimits": []
+}

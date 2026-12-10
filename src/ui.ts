@@ -23,6 +23,7 @@ import {
   type ProviderDef,
 } from "./catalog";
 import { LOWEST_REASONING, type DualTranSettings } from "./settings";
+import { feedbackEntries } from "./feedback";
 import { LOCALE_NAMES, isRtl, type Translator } from "./i18n";
 
 export interface PanelDeps {
@@ -43,6 +44,10 @@ export interface PanelDeps {
   close(): void;
   /** Re-render from the host (used after language / provider / model changes). */
   rerender(): void;
+  /** Platform label used by the feedback diagnostics. */
+  platform?: string;
+  /** Open a feedback destination in the user's browser (click-driven only). */
+  openExternal?(url: string): void;
   /**
    * Optional: a translate action driven from the panel. SPEC 2.1 rule 5 makes it
    * a guarded primary button (disabled with the providerRequiredError tooltip)
@@ -514,6 +519,28 @@ export function renderSettingsPanel(host: HTMLElement, deps: PanelDeps): void {
   status.appendChild(statusRow);
   catalogue.appendChild(status);
   body.appendChild(catalogue);
+
+  // ── Feedback ───────────────────────────────────────────────────────────
+  // FEEDBACK SPEC 1.0.0: a pre-filled GitHub issue plus the no-account email
+  // fallback. Rendered from `feedbackEntries()` so the gate asserts the same
+  // row the user clicks.
+  const feedbackSection = doc.createElement("section");
+  feedbackSection.className = "dt-sec";
+  feedbackSection.dataset.dt = "feedback";
+  for (const entry of feedbackEntries(t, { version: deps.version, platform: deps.platform || "unknown" })) {
+    const feedbackRow = row(doc, { label: entry.name, desc: entry.desc });
+    entry.buttons.forEach((button, index) => {
+      const el = doc.createElement("button");
+      el.type = "button";
+      el.className = "dt-btn";
+      el.dataset.dt = index === 0 ? "feedbackIssue" : "feedbackEmail";
+      el.textContent = button.text;
+      el.addEventListener("click", () => deps.openExternal?.(button.url));
+      feedbackRow.control.appendChild(el);
+    });
+    feedbackSection.appendChild(feedbackRow.root);
+  }
+  body.appendChild(feedbackSection);
 
   // Footer
   const foot = doc.createElement("footer");

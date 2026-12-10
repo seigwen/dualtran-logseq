@@ -71,5 +71,7 @@
   "noticeNoModel": { "message": "请先在 DualTran 设置里选择 AI 模型。" },
   "noticeCatalogRefreshed": { "message": "服务商与模型列表已刷新。" },
   "nativeSettingsHint": { "message": "在命令面板运行“DualTran：设置”打开设置面板。" },
-  "nativeOpenButton": { "message": "打开设置面板" }
+  "nativeOpenButton": { "message": "打开设置面板" },
+  "btnFeedback": { "message": "反馈问题" },
+  "feedbackIntro": { "message": "发现问题？打开已自动填入版本与系统信息的 GitHub issue，或直接发邮件给我们。" }
 }

@@ -323,5 +323,7 @@
   "nativeOpenButton": {
     "message": "Åpne innstillingspanel",
     "description": "Button inside Logseq's native plugin settings that opens the panel."
-  }
+  },
+  "btnFeedback": { "message": "Rapporter et problem" },
+  "feedbackIntro": { "message": "Funnet en feil? Åpne en GitHub-sak med versjonen og systemet ditt allerede fylt ut – eller send oss en e-post i stedet." }
 }
