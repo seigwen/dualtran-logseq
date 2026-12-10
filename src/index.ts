@@ -34,6 +34,20 @@ function settings(): DualTranSettings {
   return current;
 }
 
+/** Host platform label for the feedback diagnostics (best effort, never throws). */
+function platformLabel(): string {
+  try {
+    const ua = typeof navigator !== "undefined" ? navigator.userAgent || "" : "";
+    if (/Android/i.test(ua)) return "Android";
+    if (/Windows/i.test(ua)) return "Windows";
+    if (/Mac OS X|Macintosh/i.test(ua)) return "macOS";
+    if (/Linux/i.test(ua)) return "Linux";
+    return (typeof navigator !== "undefined" && navigator.platform) || "unknown";
+  } catch {
+    return "unknown";
+  }
+}
+
 /** Persist a patch and keep the in-memory copy authoritative (logseq.settings lags). */
 function persist(patch: Partial<DualTranSettings>): void {
   suppressSettingsEvent = true;
@@ -252,6 +266,10 @@ function rerenderPanel(): void {
     reasoningOptions,
     close: closeSettingsPanel,
     rerender: rerenderPanel,
+    platform: platformLabel(),
+    openExternal: (url: string) => {
+      void logseq.App.openExternalLink(url);
+    },
   });
 }
 

@@ -72,6 +72,8 @@ function makeDeps(overrides: Partial<PanelDeps> = {}, settingsOverrides: Record<
     reasoningOptions: () => [{ value: "low", label: "Low" }],
     close,
     rerender,
+    platform: "Linux x86_64",
+    openExternal: vi.fn(),
     ...overrides,
   };
   return { deps, updates, refreshCatalog, rerender, close, getSettings: () => settings };
@@ -230,5 +232,25 @@ describe("settings panel", () => {
       new MouseEvent("mousedown", { bubbles: true }),
     );
     expect(close).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("feedback row (FEEDBACK SPEC 1.0.0)", () => {
+  it("renders one localized row and opens both destinations on click", () => {
+    const openExternal = vi.fn();
+    const { deps } = makeDeps({ openExternal });
+    const host = mount(deps);
+    const section = host.querySelector('[data-dt="feedback"]');
+    expect(section).toBeTruthy();
+    const buttons = Array.from(section!.querySelectorAll("button"));
+    expect(buttons).toHaveLength(2);
+    expect(buttons[0].textContent).toBe("Report a problem");
+    expect(buttons[1].textContent).toBe("seigwen@gmail.com");
+    expect(section!.textContent).toMatch(/GitHub issue/i);
+
+    buttons[0].click();
+    expect(openExternal).toHaveBeenCalledWith(expect.stringContaining("github.com/seigwen/dualtran-logseq/issues/new"));
+    buttons[1].click();
+    expect(openExternal).toHaveBeenCalledWith(expect.stringContaining("mailto:seigwen@gmail.com"));
   });
 });

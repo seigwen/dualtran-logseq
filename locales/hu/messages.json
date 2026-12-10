@@ -323,5 +323,7 @@
   "nativeOpenButton": {
     "message": "Beállítási panel megnyitása",
     "description": "Button inside Logseq's native plugin settings that opens the panel."
-  }
+  },
+  "btnFeedback": { "message": "Probléma bejelentése" },
+  "feedbackIntro": { "message": "Hibát talált? Nyisson GitHub-issue-t az verzió és rendszer már kitöltve — vagy írjon nekünk e-mailt helyette." }
 }
